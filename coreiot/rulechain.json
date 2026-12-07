@@ -9,7 +9,7 @@
     "additionalInfo": null
   },
   "metadata": {
-    "version": 5,
+    "version": 10,
     "firstNodeIndex": 8,
     "nodes": [
       {
@@ -258,7 +258,7 @@
         "configuration": {
           "scriptLang": "TBEL",
           "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
-          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\ndetails.temperature = msg.temperature;\nreturn details;",
           "useMessageAlarmData": false,
           "overwriteAlarmDetails": false,
           "alarmType": "HighTemperature",
@@ -293,8 +293,8 @@
         },
         "additionalInfo": {
           "description": "",
-          "layoutX": 733,
-          "layoutY": 86
+          "layoutX": 737,
+          "layoutY": 108
         }
       },
       {
@@ -312,8 +312,8 @@
         },
         "additionalInfo": {
           "description": "",
-          "layoutX": 999,
-          "layoutY": 91
+          "layoutX": 998,
+          "layoutY": 107
         }
       },
       {
@@ -346,8 +346,8 @@
         },
         "additionalInfo": {
           "description": "",
-          "layoutX": 1254,
-          "layoutY": 92
+          "layoutX": 1249,
+          "layoutY": 116
         }
       },
       {
@@ -368,8 +368,63 @@
         },
         "additionalInfo": {
           "description": "",
-          "layoutX": 1496,
-          "layoutY": 93
+          "layoutX": 1484,
+          "layoutY": 124
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.mail.TbMsgToEmailNode",
+        "name": "Email content",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "fromTemplate": "SENDER_EMAIL@example.com",
+          "toTemplate": "RECIPIENT_EMAIL@example.com",
+          "ccTemplate": null,
+          "bccTemplate": null,
+          "subjectTemplate": "IoT Smart Lab alert: high temperature",
+          "mailBodyType": "false",
+          "bodyTemplate": "${deviceName} measured $[details.temperature] °C, above the 32 °C threshold."
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 1126,
+          "layoutY": 58
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.mail.TbSendEmailNode",
+        "name": "Send email",
+        "debugSettings": {
+          "failuresEnabled": false,
+          "allEnabled": false,
+          "allEnabledUntil": 0
+        },
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "useSystemSmtpSettings": false,
+          "smtpProtocol": "smtp",
+          "smtpHost": "smtp.gmail.com",
+          "smtpPort": 587,
+          "timeout": 10000,
+          "enableTls": true,
+          "tlsVersion": "TLSv1.2",
+          "enableProxy": false,
+          "proxyHost": null,
+          "proxyPort": null,
+          "proxyUser": null,
+          "proxyPassword": null,
+          "username": "SENDER_EMAIL@example.com",
+          "password": "PUT_APP_PASSWORD_HERE"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 1450,
+          "layoutY": 61
         }
       }
     ],
@@ -455,6 +510,11 @@
         "type": "Created"
       },
       {
+        "fromIndex": 13,
+        "toIndex": 18,
+        "type": "Created"
+      },
+      {
         "fromIndex": 14,
         "toIndex": 15,
         "type": "True"
@@ -472,6 +532,11 @@
       {
         "fromIndex": 17,
         "toIndex": 12,
+        "type": "Success"
+      },
+      {
+        "fromIndex": 18,
+        "toIndex": 19,
         "type": "Success"
       }
     ],
