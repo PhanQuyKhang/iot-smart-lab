@@ -1,0 +1,12 @@
+# Copy to config.yaml and fill in. config.yaml is ignored by Git.
+local_mqtt:
+  host: localhost
+  port: 1883
+
+coreiot:
+  host: app.coreiot.io        # confirm with "Check connectivity" on the gateway device
+  port: 1883
+  access_token: "PUT_GATEWAY_TOKEN_HERE"
+
+vision:
+  video_source: "samples/lab_test.mp4"   # 0 for the webcam
