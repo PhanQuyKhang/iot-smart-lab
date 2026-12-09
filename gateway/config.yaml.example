@@ -1,12 +1,31 @@
-# Copy to config.yaml and fill in. config.yaml is ignored by Git.
+﻿# Paths are relative to this YAML. Real config.yaml is ignored by Git.
 local_mqtt:
   host: localhost
   port: 1883
-
+  # username: lab_gateway
+  # password: ... # or LOCAL_MQTT_PASSWORD environment variable
+  tls: false
 coreiot:
-  host: app.coreiot.io        # confirm with "Check connectivity" on the gateway device
+  enabled: false # enable after setting the CoreIOT GATEWAY device token
+  host: app.coreiot.io
   port: 1883
-  access_token: "PUT_GATEWAY_TOKEN_HERE"
-
+  access_token: "" # or COREIOT_TOKEN environment variable
+  tls: false
 vision:
-  video_source: "samples/lab_test.mp4"   # 0 for the webcam
+  enabled: true
+  video_source: 0 # webcam; or samples/lab_test.mp4
+  model: yolo11s.pt
+  confidence: 0.45
+  image_size: 640
+  device: cpu
+  loop_video: true
+  simulation: false # mock MQTT counts: enabled=false, simulation=true
+web:
+  host: 127.0.0.1
+  port: 8000
+  username: admin
+  password: "" # LAN host 0.0.0.0 requires >=8 chars; or GATEWAY_WEB_PASSWORD
+storage:
+  directory: data
+  max_events: 10000
+  retention_days: 30

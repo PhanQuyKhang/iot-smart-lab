@@ -1,6 +1,6 @@
 {
   "ruleChain": {
-    "name": "Root Rule Chain",
+    "name": "Smart Lab alerts",
     "type": "CORE",
     "firstRuleNodeId": null,
     "root": false,
@@ -28,7 +28,7 @@
         },
         "additionalInfo": {
           "layoutX": 999,
-          "layoutY": 271
+          "layoutY": 641
         }
       },
       {
@@ -49,7 +49,7 @@
         },
         "additionalInfo": {
           "layoutX": 1000,
-          "layoutY": 167
+          "layoutY": 537
         }
       },
       {
@@ -64,7 +64,7 @@
         },
         "additionalInfo": {
           "layoutX": 535,
-          "layoutY": 334
+          "layoutY": 704
         }
       },
       {
@@ -81,7 +81,7 @@
         },
         "additionalInfo": {
           "layoutX": 1000,
-          "layoutY": 381
+          "layoutY": 751
         }
       },
       {
@@ -98,7 +98,7 @@
         },
         "additionalInfo": {
           "layoutX": 1000,
-          "layoutY": 494
+          "layoutY": 864
         }
       },
       {
@@ -113,7 +113,7 @@
         },
         "additionalInfo": {
           "layoutX": 1000,
-          "layoutY": 583
+          "layoutY": 953
         }
       },
       {
@@ -128,7 +128,7 @@
         },
         "additionalInfo": {
           "layoutX": 255,
-          "layoutY": 301
+          "layoutY": 671
         }
       },
       {
@@ -146,7 +146,7 @@
         },
         "additionalInfo": {
           "layoutX": 319,
-          "layoutY": 109
+          "layoutY": 479
         }
       },
       {
@@ -163,106 +163,41 @@
         "additionalInfo": {
           "description": "Process incoming messages from devices with the alarm rules defined in the device profile. Dispatch all incoming messages with \"Success\" relation type.",
           "layoutX": 137,
-          "layoutY": 415
+          "layoutY": 785
         }
       },
       {
         "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
-        "name": "High temp",
+        "name": "High, normal mode",
         "debugSettings": null,
         "singletonMode": false,
         "queueName": null,
         "configurationVersion": 0,
         "configuration": {
           "scriptLang": "TBEL",
-          "jsScript": "return msg.temperature > 20;",
-          "tbelScript": "return metadata.deviceName == 'env_sensor' && msg.temperature != null && msg.temperature > 32;"
+          "jsScript": "return metadata.deviceName == 'env_sensor' && msg.environment_alarm === true && msg.armed != true;",
+          "tbelScript": "return metadata.deviceName == 'env_sensor' && msg.temperature != null && msg.humidity != null && (msg.temperature > 32 || msg.humidity > 80) && msg.armed != true;"
         },
         "additionalInfo": {
-          "description": "",
-          "layoutX": 630,
-          "layoutY": 0
-        }
-      },
-      {
-        "type": "org.thingsboard.rule.engine.transform.TbChangeOriginatorNode",
-        "name": "Switch to relay",
-        "debugSettings": null,
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 0,
-        "configuration": {
-          "originatorSource": "ENTITY",
-          "entityType": "DEVICE",
-          "entityNamePattern": "relay_controller",
-          "relationsQuery": {
-            "direction": "FROM",
-            "maxLevel": 1,
-            "filters": [
-              {
-                "relationType": "Contains",
-                "entityTypes": [],
-                "negate": false
-              }
-            ],
-            "fetchLastLevelOnly": false
-          }
-        },
-        "additionalInfo": {
-          "description": "",
-          "layoutX": 1198,
-          "layoutY": 0
-        }
-      },
-      {
-        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
-        "name": "Fan: Turn on",
-        "debugSettings": null,
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 0,
-        "configuration": {
-          "scriptLang": "TBEL",
-          "jsScript": "return {msg: msg, metadata: metadata, msgType: msgType};",
-          "tbelScript": "return {msg: {method: \"setRelay\", params: {channel: 1, state: true}}, metadata: metadata, msgType: msgType};"
-        },
-        "additionalInfo": {
-          "description": "",
-          "layoutX": 1493,
-          "layoutY": 0
-        }
-      },
-      {
-        "type": "org.thingsboard.rule.engine.rpc.TbSendRPCRequestNode",
-        "name": "rpc call request",
-        "debugSettings": null,
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 0,
-        "configuration": {
-          "timeoutInSeconds": 60
-        },
-        "additionalInfo": {
-          "description": "",
-          "layoutX": 1795,
-          "layoutY": 0
+          "layoutX": 600,
+          "layoutY": 50
         }
       },
       {
         "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
-        "name": "HighTempAlarm",
+        "name": "EnvironmentWarning",
         "debugSettings": null,
         "singletonMode": false,
         "queueName": null,
         "configurationVersion": 0,
         "configuration": {
           "scriptLang": "TBEL",
-          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
-          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\ndetails.temperature = msg.temperature;\nreturn details;",
+          "alarmDetailsBuildJs": "var details = {};\ndetails.temperature = msg.temperature;\ndetails.humidity = msg.humidity;\ndetails.people = msg.people_count;\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\ndetails.temperature = msg.temperature;\ndetails.humidity = msg.humidity;\ndetails.people = msg.people_count;\nreturn details;",
           "useMessageAlarmData": false,
           "overwriteAlarmDetails": false,
-          "alarmType": "HighTemperature",
-          "severity": "CRITICAL",
+          "alarmType": "EnvironmentWarning",
+          "severity": "WARNING",
           "propagate": false,
           "relationTypes": [],
           "propagateToOwner": false,
@@ -270,111 +205,13 @@
           "dynamicSeverity": false
         },
         "additionalInfo": {
-          "description": "",
-          "layoutX": 902,
-          "layoutY": 0
-        }
-      },
-      {
-        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
-        "name": "Low temp",
-        "debugSettings": {
-          "failuresEnabled": false,
-          "allEnabled": false,
-          "allEnabledUntil": 0
-        },
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 0,
-        "configuration": {
-          "scriptLang": "TBEL",
-          "jsScript": "return msg.temperature > 20;",
-          "tbelScript": "return metadata.deviceName == 'env_sensor' && msg.temperature != null && msg.temperature < 30;"
-        },
-        "additionalInfo": {
-          "description": "",
-          "layoutX": 737,
-          "layoutY": 108
-        }
-      },
-      {
-        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
-        "name": "LowTempAlarmClear",
-        "debugSettings": null,
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 0,
-        "configuration": {
-          "scriptLang": "TBEL",
-          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
-          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
-          "alarmType": "HighTemperature"
-        },
-        "additionalInfo": {
-          "description": "",
-          "layoutX": 998,
-          "layoutY": 107
-        }
-      },
-      {
-        "type": "org.thingsboard.rule.engine.transform.TbChangeOriginatorNode",
-        "name": "Switch to relay 2",
-        "debugSettings": {
-          "failuresEnabled": false,
-          "allEnabled": false,
-          "allEnabledUntil": 0
-        },
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 0,
-        "configuration": {
-          "originatorSource": "ENTITY",
-          "entityType": "DEVICE",
-          "entityNamePattern": "relay_controller",
-          "relationsQuery": {
-            "direction": "FROM",
-            "maxLevel": 1,
-            "filters": [
-              {
-                "relationType": "Contains",
-                "entityTypes": [],
-                "negate": false
-              }
-            ],
-            "fetchLastLevelOnly": false
-          }
-        },
-        "additionalInfo": {
-          "description": "",
-          "layoutX": 1249,
-          "layoutY": 116
-        }
-      },
-      {
-        "type": "org.thingsboard.rule.engine.transform.TbTransformMsgNode",
-        "name": "Fan: Turn off",
-        "debugSettings": {
-          "failuresEnabled": false,
-          "allEnabled": false,
-          "allEnabledUntil": 0
-        },
-        "singletonMode": false,
-        "queueName": null,
-        "configurationVersion": 0,
-        "configuration": {
-          "scriptLang": "TBEL",
-          "jsScript": "return {msg: msg, metadata: metadata, msgType: msgType};",
-          "tbelScript": "return {msg: {method: \"setRelay\", params: {channel: 1, state: false}}, metadata: metadata, msgType: msgType};"
-        },
-        "additionalInfo": {
-          "description": "",
-          "layoutX": 1484,
-          "layoutY": 124
+          "layoutX": 900,
+          "layoutY": 50
         }
       },
       {
         "type": "org.thingsboard.rule.engine.mail.TbMsgToEmailNode",
-        "name": "Email content",
+        "name": "EnvironmentWarning email",
         "debugSettings": null,
         "singletonMode": false,
         "queueName": null,
@@ -384,14 +221,13 @@
           "toTemplate": "RECIPIENT_EMAIL@example.com",
           "ccTemplate": null,
           "bccTemplate": null,
-          "subjectTemplate": "IoT Smart Lab alert: high temperature",
+          "subjectTemplate": "Smart Lab: high temperature or humidity",
           "mailBodyType": "false",
-          "bodyTemplate": "${deviceName} measured $[details.temperature] °C, above the 32 °C threshold."
+          "bodyTemplate": "Temperature $[details.temperature] C, humidity $[details.humidity] %."
         },
         "additionalInfo": {
-          "description": "",
-          "layoutX": 1126,
-          "layoutY": 58
+          "layoutX": 1200,
+          "layoutY": 50
         }
       },
       {
@@ -422,9 +258,224 @@
           "password": "PUT_APP_PASSWORD_HERE"
         },
         "additionalInfo": {
-          "description": "",
-          "layoutX": 1450,
-          "layoutY": 61
+          "layoutX": 1500,
+          "layoutY": 170
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "High, armed",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return metadata.deviceName == 'env_sensor' && msg.environment_alarm === true && msg.armed == true;",
+          "tbelScript": "return metadata.deviceName == 'env_sensor' && msg.temperature != null && msg.humidity != null && (msg.temperature > 32 || msg.humidity > 80) && msg.armed == true;"
+        },
+        "additionalInfo": {
+          "layoutX": 600,
+          "layoutY": 150
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "EnvironmentCritical",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\ndetails.temperature = msg.temperature;\ndetails.humidity = msg.humidity;\ndetails.people = msg.people_count;\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\ndetails.temperature = msg.temperature;\ndetails.humidity = msg.humidity;\ndetails.people = msg.people_count;\nreturn details;",
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "alarmType": "EnvironmentCritical",
+          "severity": "CRITICAL",
+          "propagate": false,
+          "relationTypes": [],
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "dynamicSeverity": false
+        },
+        "additionalInfo": {
+          "layoutX": 900,
+          "layoutY": 150
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.mail.TbMsgToEmailNode",
+        "name": "EnvironmentCritical email",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "fromTemplate": "SENDER_EMAIL@example.com",
+          "toTemplate": "RECIPIENT_EMAIL@example.com",
+          "ccTemplate": null,
+          "bccTemplate": null,
+          "subjectTemplate": "URGENT: Smart Lab overheating while unattended",
+          "mailBodyType": "false",
+          "bodyTemplate": "The room is armed, nobody is there. Temperature $[details.temperature] C, humidity $[details.humidity] %."
+        },
+        "additionalInfo": {
+          "layoutX": 1200,
+          "layoutY": 150
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Intrusion detected",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return metadata.deviceName == 'vision_ai' && msg.intrusion == true;",
+          "tbelScript": "return metadata.deviceName == 'vision_ai' && msg.intrusion == true;"
+        },
+        "additionalInfo": {
+          "layoutX": 600,
+          "layoutY": 250
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Intrusion",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\ndetails.temperature = msg.temperature;\ndetails.humidity = msg.humidity;\ndetails.people = msg.people_count;\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\ndetails.temperature = msg.temperature;\ndetails.humidity = msg.humidity;\ndetails.people = msg.people_count;\nreturn details;",
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": false,
+          "alarmType": "Intrusion",
+          "severity": "CRITICAL",
+          "propagate": false,
+          "relationTypes": [],
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "dynamicSeverity": false
+        },
+        "additionalInfo": {
+          "layoutX": 900,
+          "layoutY": 250
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.mail.TbMsgToEmailNode",
+        "name": "Intrusion email",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "fromTemplate": "SENDER_EMAIL@example.com",
+          "toTemplate": "RECIPIENT_EMAIL@example.com",
+          "ccTemplate": null,
+          "bccTemplate": null,
+          "subjectTemplate": "URGENT: intrusion in Smart Lab",
+          "mailBodyType": "false",
+          "bodyTemplate": "A person was detected while the room was armed."
+        },
+        "additionalInfo": {
+          "layoutX": 1200,
+          "layoutY": 250
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Back to normal",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return metadata.deviceName == 'env_sensor' && msg.environment_alarm === false;",
+          "tbelScript": "return metadata.deviceName == 'env_sensor' && msg.temperature != null && msg.humidity != null && msg.temperature < 30 && msg.humidity < 75;"
+        },
+        "additionalInfo": {
+          "layoutX": 600,
+          "layoutY": 370
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear EnvironmentWarning",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmType": "EnvironmentWarning"
+        },
+        "additionalInfo": {
+          "layoutX": 900,
+          "layoutY": 370
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear EnvironmentCritical",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmType": "EnvironmentCritical"
+        },
+        "additionalInfo": {
+          "layoutX": 900,
+          "layoutY": 470
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Intrusion over",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "jsScript": "return metadata.deviceName == 'vision_ai' && msg.intrusion == false;",
+          "tbelScript": "return metadata.deviceName == 'vision_ai' && msg.intrusion == false;"
+        },
+        "additionalInfo": {
+          "layoutX": 600,
+          "layoutY": 590
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear Intrusion",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmType": "Intrusion"
+        },
+        "additionalInfo": {
+          "layoutX": 900,
+          "layoutY": 590
         }
       }
     ],
@@ -455,16 +506,6 @@
         "type": "RPC Request to Device"
       },
       {
-        "fromIndex": 2,
-        "toIndex": 9,
-        "type": "Post telemetry"
-      },
-      {
-        "fromIndex": 2,
-        "toIndex": 14,
-        "type": "Post telemetry"
-      },
-      {
         "fromIndex": 6,
         "toIndex": 2,
         "type": "False"
@@ -490,14 +531,19 @@
         "type": "Success"
       },
       {
+        "fromIndex": 2,
+        "toIndex": 9,
+        "type": "Post telemetry"
+      },
+      {
         "fromIndex": 9,
-        "toIndex": 13,
+        "toIndex": 10,
         "type": "True"
       },
       {
         "fromIndex": 10,
         "toIndex": 11,
-        "type": "Success"
+        "type": "Created"
       },
       {
         "fromIndex": 11,
@@ -505,39 +551,69 @@
         "type": "Success"
       },
       {
-        "fromIndex": 13,
-        "toIndex": 10,
-        "type": "Created"
+        "fromIndex": 2,
+        "toIndex": 13,
+        "type": "Post telemetry"
       },
       {
         "fromIndex": 13,
-        "toIndex": 18,
-        "type": "Created"
+        "toIndex": 14,
+        "type": "True"
       },
       {
         "fromIndex": 14,
         "toIndex": 15,
-        "type": "True"
+        "type": "Created"
       },
       {
         "fromIndex": 15,
-        "toIndex": 16,
-        "type": "Cleared"
-      },
-      {
-        "fromIndex": 16,
-        "toIndex": 17,
-        "type": "Success"
-      },
-      {
-        "fromIndex": 17,
         "toIndex": 12,
         "type": "Success"
       },
       {
+        "fromIndex": 2,
+        "toIndex": 16,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 16,
+        "toIndex": 17,
+        "type": "True"
+      },
+      {
+        "fromIndex": 17,
+        "toIndex": 18,
+        "type": "Created"
+      },
+      {
         "fromIndex": 18,
-        "toIndex": 19,
+        "toIndex": 12,
         "type": "Success"
+      },
+      {
+        "fromIndex": 2,
+        "toIndex": 19,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 19,
+        "toIndex": 20,
+        "type": "True"
+      },
+      {
+        "fromIndex": 19,
+        "toIndex": 21,
+        "type": "True"
+      },
+      {
+        "fromIndex": 2,
+        "toIndex": 22,
+        "type": "Post telemetry"
+      },
+      {
+        "fromIndex": 22,
+        "toIndex": 23,
+        "type": "True"
       }
     ],
     "ruleChainConnections": null
