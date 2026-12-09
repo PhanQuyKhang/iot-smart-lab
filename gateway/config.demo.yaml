@@ -1,0 +1,14 @@
+# Offline hardware-free demo. Run mock_nodes.py separately with Mosquitto.
+local_mqtt:
+  host: localhost
+  port: 1883
+coreiot:
+  enabled: false
+vision:
+  enabled: false
+  simulation: true
+web:
+  host: 127.0.0.1
+  port: 8000
+storage:
+  directory: data-demo
