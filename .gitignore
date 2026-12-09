@@ -19,6 +19,7 @@ build/
 # Local data, models and media
 *.db
 data/
+gateway/data-demo/
 snapshots/
 samples/
 *.pt
@@ -28,3 +29,6 @@ samples/
 .vscode/
 Thumbs.db
 .DS_Store
+
+# Local scratch
+tmp/
