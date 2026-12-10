@@ -5,8 +5,32 @@ MQTT commands/state, persistent user thresholds and an authenticated local web p
 It receives raw sensor readings from YoloUNO; camera decisions and cloud rules arrive
 as ON/OFF requests through the gateway. It does not process camera frames/counts.
 
-**Exact relay board model, GPIOs and active levels are not known yet. No firmware
-has been flashed and no physical switching/ESP-NOW receipt has been validated.**
+**Verified board: YD-ESP32-C3-4IN4OUT (see below). Other relay boards need their
+own GPIO and active-level check.**
+
+## YD-ESP32-C3-4IN4OUT (build env `relay_c3`)
+
+| Item | Value |
+|---|---|
+| Chip | ESP32-C3 |
+| Relays CH1..CH4 | GPIO 4, 5, 6, 7, active HIGH |
+| Upload and serial | on-board CH340 |
+| Relay power | 9-24 V DC on the barrel jack (12 V adapter tested) |
+
+USB alone runs the ESP32-C3 but the relays and OUT LEDs stay off. Do not connect
+mains to the board for this project.
+
+Copy `secrets.example.h` to `secrets.h`, set the values above, your network and
+the Node 1 MAC, then from this directory:
+
+```powershell
+pio run -e relay_c3 -t upload
+```
+
+Checked on hardware on 2026-12-10: ESP-NOW reception from the YoloUNO, MQTT
+telemetry, relay control from the gateway web, temperature protection, and CH1/CH3
+forced ON when the DHT20 is unplugged. The board web page, threshold persistence,
+latency and packet loss are not yet checked.
 
 Validation on 2026-12-09: `compile_check` and `hardware_path_check` builds passed;
 controller/protocol host executables and four gateway unit tests passed. Embedded
