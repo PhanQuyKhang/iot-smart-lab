@@ -1,6 +1,6 @@
-# iot-smart-lab
+# Zenlab
 
-Smart lab monitoring and control system with ESP32-S3 nodes, a local IoT gateway, vision AI and CoreIOT.
+Zenlab is a smart lab monitoring and control system with ESP32-S3 nodes, a local IoT gateway, vision AI and CoreIOT.
 IoT course project, HCMUT, semester 261.
 
 ## Status

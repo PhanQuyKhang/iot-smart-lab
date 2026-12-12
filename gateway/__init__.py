@@ -1,1 +1,1 @@
-"""Smart Lab local gateway."""
+"""Zenlab local gateway."""

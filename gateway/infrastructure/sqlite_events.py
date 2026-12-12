@@ -45,13 +45,22 @@ class EventStore:
                 self.prune()
             return cursor.lastrowid
 
-    def list(self, kind=None, after=None, before=None, limit=50, offset=0):
+    @staticmethod
+    def _filter(kind, after, before):
         conditions, args = [], []
         for column, op, value in (("type", "=", kind), ("time", ">=", after), ("time", "<=", before)):
             if value is not None:
                 conditions.append(f"{column} {op} ?")
                 args.append(value)
-        where = " WHERE " + " AND ".join(conditions) if conditions else ""
+        return (" WHERE " + " AND ".join(conditions) if conditions else ""), args
+
+    def count(self, kind=None, after=None, before=None):
+        where, args = self._filter(kind, after, before)
+        with self.lock:
+            return self.db.execute("SELECT COUNT(*) FROM events" + where, args).fetchone()[0]
+
+    def list(self, kind=None, after=None, before=None, limit=50, offset=0):
+        where, args = self._filter(kind, after, before)
         with self.lock:
             rows = self.db.execute("SELECT * FROM events" + where + " ORDER BY id DESC LIMIT ? OFFSET ?",
                                    (*args, min(max(limit, 1), 200), max(0, offset))).fetchall()

@@ -21,7 +21,7 @@ def build_http_app(config, gateway: GatewayService, lifespan=None, worker_error=
                                        secrets.compare_digest(credentials.password.encode(), config.web.password.encode())):
                 raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Basic"})
 
-    app = FastAPI(title="Smart Lab Gateway", version="1.0.0", lifespan=lifespan,
+    app = FastAPI(title="Zenlab Gateway", version="1.0.0", lifespan=lifespan,
                   dependencies=[Depends(authorized)], docs_url=None, redoc_url=None, openapi_url=None)
     app.state.gateway = gateway
 
@@ -108,9 +108,10 @@ def build_http_app(config, gateway: GatewayService, lifespan=None, worker_error=
         return gateway.state()["security"]
 
     @app.get("/api/events")
-    def events(kind: str | None = Query(default=None, max_length=80),
+    def events(response: Response, kind: str | None = Query(default=None, max_length=80),
                after: FiniteFloat | None = None, before: FiniteFloat | None = None,
                limit: int = Query(default=50, ge=1, le=200), offset: int = Query(default=0, ge=0)):
+        response.headers["X-Total-Count"] = str(gateway.count_events(kind, after, before))
         return gateway.list_events(kind, after, before, limit, offset)
 
     @app.get("/api/snapshots/{name}")

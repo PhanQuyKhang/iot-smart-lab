@@ -18,6 +18,7 @@ class GatewayService:
         self.relay_lease = self.relay_seen_at = None
         self.relay = {}
         self.sensor = {}
+        self.last_seen = {}  # device -> clock() of last accepted message; kept across disconnects
         self.boot = None
         self.boots = []
         self.sequence = -1
@@ -108,6 +109,9 @@ class GatewayService:
 
     def list_events(self, kind=None, after=None, before=None, limit=50, offset=0):
         return self.store.list(kind, after, before, limit, offset) if self.store else []
+
+    def count_events(self, kind=None, after=None, before=None):
+        return self.store.count(kind, after, before) if self.store else 0
 
     def snapshot_path(self, name):
         return self.store.snapshot(name) if self.store else None
@@ -267,6 +271,7 @@ class GatewayService:
         if seq <= self.sequence:
             return False
         self.sequence = seq
+        self.last_seen["sensor"] = now
         self.sensor = dict(data)
         if (data.get("sensor_ok") is not True or not number(age) or not 0 <= age <= 6000 or
             not number(data.get("temperature")) or not -40 <= data["temperature"] <= 125 or
@@ -301,6 +306,7 @@ class GatewayService:
             if self.vision_at is not None and captured_at <= self.vision_at:
                 return
             self.vision_at, self.vision_count, self.vision_error = captured_at, count, None
+            self.last_seen["vision"] = now
             if jpeg:
                 self.jpeg, self.jpeg_at = jpeg, captured_at
             # Ignore a result that arrived after its completed window was already closed.
@@ -338,6 +344,7 @@ class GatewayService:
             return
         old_relay = self.relay
         self.relay_lease, self.relay_seen_at = lease, self.clock()
+        self.last_seen["relay"] = self.relay_seen_at
         self.relay = dict(data)
         if not was_ready:
             self.retry.clear()
@@ -476,4 +483,6 @@ class GatewayService:
                     "fan": {**self.fan.context(), "manual_hold": self.fan.manual_hold, "target": self.fan.target,
                             "baseline_samples": len(self.fan.history), "on_seconds": now-self.fan.on_at if self.fan.on_at is not None else None,
                             "retry_exhausted": self.retry.get(1, (0, 0, None))[1] >= 3},
-                    "environment_alarm": self.environment_alarm}
+                    "environment_alarm": self.environment_alarm,
+                    "last_seen_s_ago": {k: max(0, now-self.last_seen[k]) if k in self.last_seen else None
+                                        for k in ("sensor", "relay", "vision")}}
