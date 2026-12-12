@@ -35,7 +35,7 @@ Người dùng bật/tắt Armed trên web local hoặc dashboard CoreIOT. Sau k
 | STT | Thiết bị | SL | Vai trò |
 |---:|---|---:|---|
 | 1 | YoloUNO (ESP32-S3) + DHT20 | 1 | **Node 1:** đo nhiệt/ẩm mỗi 2 s, hiển thị LED RGB, gửi qua MQTT và ESP-NOW |
-| 2 | Mạch ESP32-S3 4 relay | 1 | **Node 2:** CH1 quạt, CH2 đèn phòng, CH3 thiết bị hút ẩm, CH4 đèn báo động; bảo vệ tại chỗ; web nhúng |
+| 2 | Mạch YD-ESP32-C3-4IN4OUT (4 relay, ESP32-C3) | 1 | **Node 2:** CH1 quạt, CH2 đèn phòng, CH3 thiết bị hút ẩm, CH4 đèn báo động; bảo vệ tại chỗ; web nhúng |
 | 3 | Laptop có camera | 1 | **Gateway:** Mosquitto, Python Gateway, AI, web app, lưu sự kiện |
 | 4 | Router Wi-Fi 2.4 GHz, kênh cố định | 1 | Mạng nội bộ |
 | 5 | Nguồn, cáp, tải demo điện áp thấp | 1 bộ | Quạt DC và đèn mô phỏng |
@@ -243,7 +243,7 @@ $$\text{Điểm} = \min\left(10,\ \min(8,\Sigma T) + \text{Báo cáo}\ (\leq 2) 
 
 ## 8. Kế hoạch triển khai
 
-Node 2 hiện đã có firmware bảo vệ/MQTT/web/config NVS và host tests, nhưng **chưa biết model/GPIO/mức kích**. Build mạch thật bị chặn đến khi xác nhận; bản compile-check không ghi GPIO. Gateway đã bổ sung handshake lệnh và phản hồi, mock chỉ tương thích giao tiếp chứ không mô phỏng bảo vệ thật. Chưa kiểm chứng tải, ESP-NOW, NVS khi mất điện hoặc thời gian phản hồi trên mạch. Xem [hướng dẫn Node 2](../firmware/node2_relay_bridge/README.md).
+Node 2 dùng mạch **YD-ESP32-C3-4IN4OUT** (relay CH1–CH4 = GPIO 4, 5, 6, 7, mức kích HIGH, cấp nguồn relay 9–24 V DC). Firmware bảo vệ/MQTT/web/config NVS đã có host tests; ngày 10/12/2026 đã thử trên mạch: nhận ESP-NOW, MQTT, điều khiển relay, bảo vệ nhiệt và ép CH1/CH3 khi rút DHT20. Chưa thử web nhúng, lưu ngưỡng NVS, độ trễ và mất gói. Bản compile-check không ghi GPIO. Gateway đã bổ sung handshake lệnh và phản hồi, mock chỉ tương thích giao tiếp chứ không mô phỏng bảo vệ thật. Chưa kiểm chứng tải, ESP-NOW, NVS khi mất điện hoặc thời gian phản hồi trên mạch. Xem [hướng dẫn Node 2](../firmware/node2_relay_bridge/README.md).
 
 ### 8.1. Thứ tự công việc
 

@@ -1,4 +1,4 @@
-# Node 2: ESP32-S3 four-relay controller
+# Node 2: four-relay controller (YD-ESP32-C3-4IN4OUT)
 
 Implements ESP-NOW sensor reception, always-active temperature/humidity protection,
 MQTT commands/state, persistent user thresholds and an authenticated local web page.
@@ -39,15 +39,17 @@ test double). A hardware build without private wiring config was rejected as int
 
 ## Build profiles and wiring guard
 
-The provisional target is ESP32-S3 DevKitC-1 (8 MB flash). Confirm the actual chip,
-flash, boot/upload interface and schematic before using it. This is not a Yolo:Bit
-build and does not claim compatibility with every product sold as an ESP32 relay.
+The default hardware target is the YD-ESP32-C3-4IN4OUT (`relay_c3`). An ESP32-S3
+DevKitC-1 profile (`relay_s3`) remains for other boards; confirm its chip, flash,
+upload interface and schematic first. This is not a Yolo:Bit build and does not claim
+compatibility with every product sold as an ESP32 relay.
 
 | Environment | Purpose |
 |---|---|
 | `compile_check` | Builds with examples; ALL relay GPIO writes disabled |
 | `hardware_path_check` | Compiles real GPIO validation/writer with invalid placeholders; if uploaded accidentally, stops before GPIO initialization |
-| `relay_s3` | Hardware profile; requires private `secrets.h` and explicit verified wiring |
+| `relay_c3` | Default hardware profile for YD-ESP32-C3-4IN4OUT; requires private `secrets.h` with verified wiring |
+| `relay_s3` | Optional ESP32-S3 profile for another board; requires its own verified wiring |
 
 From this directory:
 
@@ -55,7 +57,7 @@ From this directory:
 pio run -e compile_check -e hardware_path_check
 ```
 
-Do not upload either check profile. To prepare a real board later:
+Do not upload either check profile. To prepare a real board (for the YD-ESP32-C3-4IN4OUT use the values in its section above):
 
 1. Read the schematic/model. Identify four output pins and each relay's active-high
    or active-low level, supply voltage, load rating and default state at reset.
@@ -67,12 +69,12 @@ Do not upload either check profile. To prepare a real board later:
 4. Set a non-default web admin password of at least eight characters. Real startup
    refuses an empty/multicast/zero sender MAC or invalid/duplicate/reserved GPIOs.
    Conservative GPIO exclusions include USB, strapping and S3 flash/PSRAM pins.
-5. With loads disconnected, build/upload `relay_s3`, verify OFF polarity/defaults
+5. With loads disconnected, build/upload `relay_c3` (or `relay_s3` for an S3 board), verify OFF polarity/defaults
    and protection with indicators/meters before connecting low-voltage demo loads.
 
 ```powershell
-pio run -e relay_s3
-pio run -e relay_s3 -t upload
+pio run -e relay_c3
+pio run -e relay_c3 -t upload
 pio device monitor -b 115200
 ```
 

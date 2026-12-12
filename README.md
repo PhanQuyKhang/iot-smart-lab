@@ -1,6 +1,6 @@
 # Zenlab
 
-Zenlab is a smart lab monitoring and control system with ESP32-S3 nodes, a local IoT gateway, vision AI and CoreIOT.
+Zenlab is a smart lab monitoring and control system with an ESP32-S3 YoloUNO sensor node, an ESP32-C3 relay board, a local IoT gateway, vision AI and CoreIOT.
 IoT course project, HCMUT, semester 261.
 
 ## Status
@@ -12,10 +12,10 @@ IoT course project, HCMUT, semester 261.
 | Rule chain: alerts by room mode; gateway: fan rule and Armed mode | Local tests passed; not yet run on CoreIOT |
 | Email alerts (environment, intrusion) | Not yet run on CoreIOT |
 | Node 1 firmware (sensor, LED, ESP-NOW, MQTT) | Revised modular firmware; build and host contract tests passed; hardware pending |
-| Node 2 firmware (ESP-NOW, safety, MQTT, config, web) | Implemented; guarded S3 build and host tests; exact board wiring/hardware validation pending |
+| Node 2 firmware (ESP-NOW, safety, MQTT, config, web) | Implemented for YD-ESP32-C3-4IN4OUT; ESP-NOW, MQTT, relay control and temperature protection checked on hardware (2026-12-10); web page, threshold persistence, latency and packet loss pending |
 | Vision AI, local web app, event log | Implemented; local tests, isolated Mosquitto integration and YOLO11s inference passed; hardware/cloud acceptance pending |
 
-Nothing has been tested on real hardware yet.
+Cloud (rule chain, email), the camera on real hardware and the measurement table are still pending.
 
 ## Layout
 
